@@ -1,0 +1,9 @@
+Changing invitation images
+Folder: E:\Downloads\Sarath_Parvathy_Wedding_PC\Sarath_Parvathy_PC
+Replace these images with files using the same names and formats, then refresh the page.
+Hero: hero-groom.png (groom), hero-bride.png (bride)
+Story: bride.webp (bride), groom.webp (groom)
+Wedding ceremony: wedding-people.png (couple), wedding-bg.png (background)
+Reception: reception-people.png (couple), reception-bg.png (background)
+Hero background: hero-bg.webp
+Hero/event people: transparent PNG, 900 x 1350. Match the original canvas positions.

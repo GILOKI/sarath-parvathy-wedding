@@ -1,0 +1,14 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Invitation setup</title>
+<style>body{font:16px/1.5 system-ui;background:#f8eef2;color:#563845;margin:0;padding:24px}main{max-width:720px;margin:auto}section{background:white;border:1px solid #e7cdd7;border-radius:16px;padding:20px;margin:20px 0}input,button{font:inherit;padding:10px;margin:6px 0}input[type=url]{width:min(100%,500px);box-sizing:border-box}button{background:#a34a70;color:white;border:0;border-radius:8px;cursor:pointer}</style>
+<main><h1>Invitation setup</h1><p>Save each prepared file beside <b>index.html</b> with its exact name, replacing the old file. Refresh the invitation. For hosted guests, upload the updated files with the site.</p>
+<section><h2>Music</h2><p>Choose an MP4 containing audio. The original tune plays until music.mp4 is added.</p><input id="m" type="file" accept=".mp4,video/mp4,audio/mp4"><button onclick="music()">Prepare music.mp4</button></section>
+<section><h2>Photo album</h2><p>Paste a Google Drive folder link. Share that folder with the intended viewers. An internet connection is needed.</p>
+<label for="u">Google Drive folder link</label><br><input id="u" type="url" placeholder="https://drive.google.com/drive/folders/..."><br><button onclick="album()">Prepare album-config.js</button></section></main>
+<script>
+function saveFile(b,n){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
+function music(){const f=document.getElementById('m').files[0];if(!f){alert('Choose an MP4 first');return}saveFile(f,'music.mp4')}
+function album(){const v=document.getElementById('u').value.trim();try{const x=new URL(v);
+if(x.hostname!=='drive.google.com'||!/(?:folders\/|[?&]id=)[-\w]+/.test(v))throw new Error();
+saveFile(new Blob(['window.albumDriveFolder = '+JSON.stringify(v)+';'],{type:'text/javascript'}),'album-config.js')
+}catch{alert('Enter a Google Drive folder link')}} 
+</script></html>
