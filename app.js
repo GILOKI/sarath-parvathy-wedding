@@ -23,9 +23,18 @@ $('share').addEventListener('click',async()=>{try{if(navigator.share){await navi
 // Scroll choreography: animate only visible layers, and respect reduced motion.
 const media=window.matchMedia('(prefers-reduced-motion: reduce)');
 const particles=document.querySelector('.date-particles');
+const coarsePointer=matchMedia('(pointer: coarse)');
+const particleFields=document.querySelectorAll('.petal-field,.event-particles');
+if('IntersectionObserver' in window){
+ const particleObserver=new IntersectionObserver(entries=>{
+  for(const entry of entries)entry.target.classList.toggle('particles-visible',entry.isIntersecting);
+ });
+ for(const field of particleFields)particleObserver.observe(field);
+ document.documentElement.classList.add('particles-observed');
+}
 for(const field of document.querySelectorAll('.petal-field')){
  const near=field.classList.contains('petal-near');
- const total=near?21:25;
+ const total=coarsePointer.matches?10:near?21:25;
  for(let i=0;i<total;i++){
   const el=document.createElement('i');
   const x=(i*37+11+(near?0:13))%100, duration=(near?11:17)+(i%7);
@@ -35,7 +44,8 @@ for(const field of document.querySelectorAll('.petal-field')){
  }
 }
 for(const field of document.querySelectorAll('.event-particles')){
- for(let i=0;i<18;i++){
+ const total=coarsePointer.matches?8:18;
+ for(let i=0;i<total;i++){
   const el=document.createElement('i');
   el.style.cssText='--ex:'+((i*31+7)%100)+'%;--ey:'+((i*19+9)%100)+'%;--es:'+(2+i%5*1.6)+'px;--ed:'+(6+i%5*1.5)+'s;--edelay:-'+(i*1.1)+'s;--edrift:'+((i%2?1:-1)*(9+i%4*8))+'px';
   field.appendChild(el);
@@ -119,4 +129,4 @@ initMotion();window.addEventListener('scroll',schedule,{passive:true});window.ad
 (()=>{const track=new Audio('music.mp4'),button=$('music');track.loop=true;let ready=false;track.addEventListener('canplay',()=>ready=true);track.addEventListener('error',()=>ready=false);button.addEventListener('click',async e=>{if(!ready||enabled)return;e.stopImmediatePropagation();try{if(track.paused)await track.play();else track.pause();const on=!track.paused;button.setAttribute('aria-pressed',String(on));button.setAttribute('aria-label',on?'Mute background music':'Play background music');button.querySelector('span').textContent=on?'Music on':'Music off'}catch{button.querySelector('span').textContent='Unavailable'}},true)})();
 // Gallery settings are supplied by album-config.js in this folder.
 (()=>{const s=document.createElement('script');s.src='album-config.js';s.onload=()=>{const m=String(window.albumDriveFolder||'').match(/(?:folders\/|[?&]id=)([-\w]+)/);if(!m)return;
-const box=document.querySelector('.album-frame'),f=document.createElement('iframe');f.title='Wedding photo album';f.src='https://drive.google.com/embeddedfolderview?id='+encodeURIComponent(m[1])+'#grid';box.replaceChildren(f);box.style.cssText='width:min(90vw,900px);max-width:900px;padding:0;overflow:hidden';f.style.cssText='display:block;width:100%;height:500px;border:0'};document.head.append(s)})();
+const box=document.querySelector('.album-frame'),f=document.createElement('iframe');f.title='Wedding photo album';f.loading='lazy';f.src='https://drive.google.com/embeddedfolderview?id='+encodeURIComponent(m[1])+'#grid';box.replaceChildren(f);box.style.cssText='width:min(90vw,900px);max-width:900px;padding:0;overflow:hidden';f.style.cssText='display:block;width:100%;height:500px;border:0'};document.head.append(s)})();

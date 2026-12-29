@@ -226,6 +226,10 @@ html:has(body.invitation-locked){overflow:hidden}
 /* Desktop: show the complete standing couple without the extra seated pair. */
 @media (min-width: 900px){.hero{height:100svh;min-height:100svh}.scene-grounded,.depth-enabled .scene-grounded{inset:0;transform:none;background-color:#229bd2;background-image:linear-gradient(to right,#229bd2 0%,#229bd2 calc(100% - 66.67svh),transparent calc(100% - 55svh)),url('hero-natural.webp');background-size:100% 100%,auto 100%;background-position:center,right center;background-repeat:no-repeat}}
 /* Separate hero background and replaceable transparent people */ .scene-grounded,.depth-enabled .scene-grounded{inset:0;transform:none;background:#229bd2 url('hero-bg.webp') center/auto 100% no-repeat}.hero-standing{position:absolute;z-index:2;top:0;left:50%;transform:translateX(-50%);height:100%;aspect-ratio:2/3;pointer-events:none}.hero-standing img{position:absolute;inset:0;width:100%;height:100%}@media(min-width:900px){.scene-grounded,.depth-enabled .scene-grounded{background-image:linear-gradient(to right,#229bd2 0%,#229bd2 calc(100% - 66.67svh),transparent calc(100% - 55svh)),url('hero-bg.webp');background-size:100% 100%,auto 100%;background-position:center,right center;background-repeat:no-repeat}.hero-standing{left:auto;right:0;transform:none}}
-/* Event background and people files are set independently in index.html */ .wedding .event-art,.reception .event-art{background-image:var(--people),var(--bg);background-size:cover,cover;background-position:center,center;background-repeat:no-repeat,no-repeat}
-.wedding .event-art{background-position:center 72%,center 72%}
+/* Event artwork is layered in markup so the browser can lazy-load it. */
+.events .event .event-art{background-image:none}
+.event-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.wedding .event-art img{object-position:center 72%}
+.particles-observed :is(.petal-field,.event-particles):not(.particles-visible) i,
+.invitation-locked :is(.petal-field,.event-particles) i{animation-play-state:paused}
 /* Keep animation enabled without showing its control. */ #motionToggle{display:none!important}
