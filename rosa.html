@@ -16,7 +16,8 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:grab;t
 </head>
 <body>
 <canvas id="flor" role="img" aria-label="Una rosa hecha de letras"></canvas>
-<script>
+<script src="rose-config.js"></script><script>
+const bgHex=/^#[0-9a-f]{6}$/i.test(window.roseBackground||'')?window.roseBackground:'#040406';const BG=[1,3,5].map(i=>(parseInt(bgHex.slice(i,i+2),16)/255).toFixed(6));
 // Cambia estas dos lineas para hacerla tuya:
 const FRASE = 'Sarath & Parvathy';   // lo que dicen los petalos
 const COLOR = 'rosa';     // rosa, roja, dorada, blanca o azul
@@ -100,7 +101,7 @@ void main(){float q=a.x,k=a.y,s=a.z,v=a.w,h=b.x,h2=b.y;
  vec3 p=punto(q,k,s,v),ds=punto(q,k,s+.012,v)-p,dv=punto(q,k,s,min(v+.012,1.02))-p;
  vec3 n=normalize(cross(dv,ds)+1e-9),x=normalize(ds+1e-9),y=normalize(cross(x,n));vec3 ojo=normalize(uOjo-p);
  vec3 c=tono(q,k,v,n,ojo);if(dot(n,ojo)<0.)n=-n;
- float e=(T-nace(q,k,v)-h*.9)/1.25,g=clamp(e,0.,1.);g=1.-pow(1.-g,3.);float lejos=1.-g;
+ float e=(T*2.-nace(q,k,v)-h*.9)/1.25,g=clamp(e,0.,1.);g=1.-pow(1.-g,3.);float lejos=1.-g;
  vec3 azar=normalize(vec3(h-.5,h2-.5,fract(h*7.31+h2)-.5)+1e-4);
  vec3 fuera=p*vec3(.55,1.,.55)+vec3(azar.x*.8,(q>2.5?-1.5:-.7)*(.35+h2),azar.z*.8);
  fuera=rot(fuera,vec3(0,1,0),lejos*(2.+h*2.));vec3 w=mix(fuera,p,g);float al=smoothstep(0.,.35,e);
@@ -124,7 +125,7 @@ out vec2 u;void main(){vec2 p=vec2(gl_VertexID&1,gl_VertexID>>1)*2.;u=p;gl_Posit
 const FB=`#version 300 es
 precision highp float;in vec2 u;uniform sampler2D A;uniform vec2 d;out vec4 o;void main(){vec3 s=texture(A,u).rgb*.227;s+=(texture(A,u+d*1.385).rgb+texture(A,u-d*1.385).rgb)*.316;s+=(texture(A,u+d*3.231).rgb+texture(A,u-d*3.231).rgb)*.0703;o=vec4(s,1);}`;
 const FC=`#version 300 es
-precision highp float;in vec2 u;uniform sampler2D A,B,C;out vec4 o;void main(){vec3 s=texture(A,u).rgb,b=texture(B,u).rgb,c=texture(C,u).rgb;vec3 x=s+b*.5+c*.5;x=x/(1.+max(x-.85,0.)*.55);vec2 q=u-.5;x+=vec3(.016,.016,.024);x*=1.-.35*dot(q,q);o=vec4(x,1);}`;
+precision highp float;in vec2 u;uniform sampler2D A,B,C;out vec4 o;void main(){vec3 s=texture(A,u).rgb,b=texture(B,u).rgb,c=texture(C,u).rgb;vec3 x=s+b*.5+c*.5;x=x/(1.+max(x-.85,0.)*.55);vec2 q=u-.5;x+=vec3(${BG.join(',')});x*=1.-.35*dot(q,q);o=vec4(x,1);}`;
 // ---- semillas: cuantas letras lleva cada pieza y donde va cada una
 const an=(i=>()=>{i=i+0x6D2B79F5|0;let t=Math.imul(i^i>>>15,1|i);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296})(7);
 const ch=innerWidth<861,A=[],B=[],Z=[],fino=ch?1.22:1,pon=(q,k,s,v,z)=>{A.push(q,k,s,v);B.push(an(),an(),0,0);Z.push(z)};
@@ -153,7 +154,7 @@ gl.bindTransformFeedback(gl.TRANSFORM_FEEDBACK,tf);gl.bindBufferBase(gl.TRANSFOR
 const tx=gl.createTexture(),hoja2=document.createElement('canvas');hoja2.width=1024;hoja2.height=1024;
 const CASA=Object.values(PZ).join(' ').replace(/\/\/.*$/gm,'').replace(/\s+/g,'');
 const VERDE=PZ.hoja.replace(/\/\/.*$/gm,'').replace(/\s+/g,'');
-function letras(frase){const f=[...frase.trim()].length?[...(frase.trim()+' ')]:[...CASA],g=[...VERDE],mapa=new Map([[' ',0]]);const id=c=>{if(!mapa.has(c)&&mapa.size<128)mapa.set(c,mapa.size);return mapa.get(c)??0};
+function letras(frase){const f=[...frase.trim()].length?[...(frase.trim()+' ')]:[...CASA],g=f,mapa=new Map([[' ',0]]);const id=c=>{if(!mapa.has(c)&&mapa.size<128)mapa.set(c,mapa.size);return mapa.get(c)??0};
  // cada fila guarda la frase en los dos sentidos: asi se lee bien por fuera y por dentro del petalo
  for(let i=0,n=0,m=0;i<NG;){const pe=fa[i*4]>2.5,t=pe?f:g,o=pe?n:m;let j=i;while(j<NG&&fa[j*4]==fa[i*4]&&fa[j*4+1]==fa[i*4+1]&&fa[j*4+3]==fa[i*4+3])j++;for(let q=i;q<j;q++){fb[q*4+2]=id(t[(o+q-i)%t.length]);fb[q*4+3]=id(t[(o+j-1-q)%t.length])}if(pe)n+=j-i;else m+=j-i;i=j}
  const x=hoja2.getContext('2d');x.fillStyle='#000';x.fillRect(0,0,1024,1024);x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.font='700 88px "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace';for(const[c,i]of mapa)x.fillText(c,(i%16)*64+32,(i>>4)*128+66,60);
@@ -167,7 +168,7 @@ let gy=.5,gx=.40,vy=0,dx0=0,dy0=0,baja=0,dedo=[9,9,0,.17],meta=0,ini=null,T=quie
 function cuadro(dt){
  mide();if(!quieto)uT+=dt;T+=dt;for(let i=0;i<3;i++)for(let j=0;j<3;j++)C0[i][j]+=(C1[i][j]-C0[i][j])*Math.min(1,dt*5);
  if(!baja){gy+=(quieto?0:.11)*dt+vy*dt;vy*=Math.exp(-dt*2.2)}dedo[2]+=(meta-dedo[2])*Math.min(1,dt*(meta>dedo[2]?(meta>1?2:14):2.2));if(meta>79&&dedo[2]>79)meta=sobre?.32:0;
- const ab=Math.min(1,Math.max(0,(T-3.1)/5)),abre=ab*ab*(3-2*ab)+(T>8?.02*Math.sin(uT*.7):0),as=W/H,fov=.27,al=4.55,an=3.7,D=Math.max(al/2/fov,an/2/fov/as)*1.03,cy=-.72;
+ const ab=Math.min(1,Math.max(0,(T*2-3.1)/5)),abre=ab*ab*(3-2*ab)+(T>8?.02*Math.sin(uT*.7):0),as=W/H,fov=.27,al=4.55,an=3.7,D=Math.max(al/2/fov,an/2/fov/as)*1.03,cy=-.72;
  const cp=Math.cos(gx),sp=Math.sin(gx),c=Math.cos(gy),s=Math.sin(gy),ojo=[D*cp*s,cy+D*sp,D*cp*c];
  const V=new Float32Array([c,-sp*s,cp*s,0,0,cp,sp,0,-s,-sp*c,cp*c,0,0,-cy*cp,-cy*sp-D,1]),n=.5,f=60,P=new Float32Array([1/fov/as,0,0,0,0,1/fov,0,0,0,0,(f+n)/(n-f),-1,0,0,2*f*n/(n-f),0]),M=mul(P,V);
  const un=p=>{gl.useProgram(p.p);gl.uniform1f(p.u.T,T);gl.uniform1f(p.u.uT,uT);gl.uniform1f(p.u.uAbre,abre);gl.uniform3fv(p.u.uFlor,C0[0]);gl.uniform3fv(p.u.uClaro,C0[1]);gl.uniform3fv(p.u.uHondo,C0[2]);gl.uniformMatrix4fv(p.u.M,false,M);gl.uniform3fv(p.u.uOjo,ojo)};
@@ -185,7 +186,7 @@ let sobre=false;const donde=e=>{const r=cv.getBoundingClientRect();dedo[0]=(e.cl
 cv.addEventListener('pointerdown',e=>{baja=1;dx0=e.clientX;dy0=e.clientY;ini=[e.clientX,e.clientY];vy=0;donde(e);if(e.pointerType=='mouse')cv.setPointerCapture(e.pointerId)});
 cv.addEventListener('pointermove',e=>{donde(e);if(baja){const d=(e.clientX-dx0)*.008;gy-=d;vy=-d*28;if(e.pointerType=='mouse')gx=Math.min(1.25,Math.max(-.15,gx+(e.clientY-dy0)*.005));dx0=e.clientX;dy0=e.clientY}else if(e.pointerType=='mouse'&&!quieto){sobre=true;if(meta<.32)meta=.32}});
 const suelta=e=>{if(baja&&ini&&Math.hypot(e.clientX-ini[0],e.clientY-ini[1])<7&&!quieto){donde(e);meta=10;dedo[3]=2}baja=0};
-cv.addEventListener('pointerup',suelta);cv.addEventListener('pointercancel',()=>{baja=0});cv.addEventListener('pointerleave',()=>{sobre=false;meta=0});
+cv.addEventListener('pointerup',suelta);cv.addEventListener('pointercancel',()=>{baja=0});cv.addEventListener('pointerleave',e=>{sobre=false;if(e.pointerType==='mouse')meta=0});
 letras(FRASE);document.fonts?.load('700 88px "JetBrains Mono"').then(()=>letras(FRASE)).catch(()=>{});
 // si el telefono va lento, baja la nitidez antes que el movimiento
 let lento=0,ve=0;function bucle(n){requestAnimationFrame(bucle);const d=(n-ta)/1000;ta=n;if(d>.5||!d)return cuadro(.016);lento+=(d-lento)*.05;if(++ve>70&&lento>.030&&cal>.55){cal*=.82;ve=0}cuadro(Math.min(d,.06))}
@@ -194,6 +195,6 @@ cv.addEventListener('webglcontextlost',e=>e.preventDefault());cv.addEventListene
 window.NG=NG}
 }
 </script>
-<script>document.getElementById('flor').addEventListener('click',()=>parent.postMessage('rose-open','*'),{once:true});</script>
+<script>document.getElementById('flor').addEventListener('click',()=>setTimeout(()=>parent.postMessage('rose-open','*'),1200),{once:true});</script>
 </body>
 </html>

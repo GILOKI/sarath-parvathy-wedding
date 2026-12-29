@@ -1,0 +1,1 @@
+window.roseBackground = '#040406';

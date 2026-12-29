@@ -3,7 +3,7 @@
 <main><h1>Invitation setup</h1><p>Save each prepared file beside <b>index.html</b> with its exact name, replacing the old file. Refresh the invitation. For hosted guests, upload the updated files with the site.</p>
 <section><h2>Music</h2><p>Choose an MP4 containing audio. The original tune plays until music.mp4 is added.</p><input id="m" type="file" accept=".mp4,video/mp4,audio/mp4"><button onclick="music()">Prepare music.mp4</button></section>
 <section><h2>Photo album</h2><p>Paste a Google Drive folder link. Share that folder with the intended viewers. An internet connection is needed.</p>
-<label for="u">Google Drive folder link</label><br><input id="u" type="url" placeholder="https://drive.google.com/drive/folders/..."><br><button onclick="album()">Prepare album-config.js</button></section></main>
+<label for="u">Google Drive folder link</label><br><input id="u" type="url" placeholder="https://drive.google.com/drive/folders/..."><br><button onclick="album()">Prepare album-config.js</button></section><section><h2>Rose background</h2><p>Type a six-digit hex color (for example, #040406), then save the prepared file beside index.html.</p><label for="rose-bg">Background color</label><br><input id="rose-bg" type="text" value="#040406" placeholder="#040406"><br><button onclick="roseBg()">Prepare rose-config.js</button></section></main>
 <script>
 function saveFile(b,n){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
 function music(){const f=document.getElementById('m').files[0];if(!f){alert('Choose an MP4 first');return}saveFile(f,'music.mp4')}
@@ -11,4 +11,5 @@ function album(){const v=document.getElementById('u').value.trim();try{const x=n
 if(x.hostname!=='drive.google.com'||!/(?:folders\/|[?&]id=)[-\w]+/.test(v))throw new Error();
 saveFile(new Blob(['window.albumDriveFolder = '+JSON.stringify(v)+';'],{type:'text/javascript'}),'album-config.js')
 }catch{alert('Enter a Google Drive folder link')}} 
+function roseBg(){const v=document.getElementById('rose-bg').value.trim();if(!/^#[0-9a-f]{6}$/i.test(v)){alert('Enter a six-digit hex color, such as #040406');return}saveFile(new Blob(['window.roseBackground = '+JSON.stringify(v)+';'],{type:'text/javascript'}),'rose-config.js')}
 </script></html>
