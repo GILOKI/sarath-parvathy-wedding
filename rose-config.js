@@ -1,1 +1,1 @@
-window.roseBackground = '#040406';
+window.roseBackground = "#000000";
