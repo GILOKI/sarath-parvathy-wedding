@@ -233,3 +233,5 @@ html:has(body.invitation-locked){overflow:hidden}
 .particles-observed :is(.petal-field,.event-particles):not(.particles-visible) i,
 .invitation-locked :is(.petal-field,.event-particles) i{animation-play-state:paused}
 /* Keep animation enabled without showing its control. */ #motionToggle{display:none!important}
+/* Keep the couple portraits stationary and flush with the bottom of their frames. */
+.person-portrait, .depth-enabled .person-portrait { top: auto; bottom: 0; height: 86%; object-position: center bottom; transform: none !important; }

@@ -1,0 +1,11 @@
+HOW TO UPDATE THE WEDDING INVITATION
+
+Repository: https://github.com/GILOKI/sarath-parvathy-wedding
+1. Make and save changes in the project folder on your PC.
+2. Open the repository link above and sign in to GitHub.
+3. On the Code tab, click Add file, then Upload files.
+4. Choose the changed files. Keep exactly the same names and extensions, including capital letters.
+5. Wait for upload, then click Commit changes to save to main. Matching files will be replaced.
+6. Pages rebuilds the site. Wait a few minutes, then refresh the invitation.
+PC changes alone do not update the online site; upload and commit the changed files.
+Project folder: E:\Downloads\Sarath_Parvathy_Wedding_PC\Sarath_Parvathy_PC

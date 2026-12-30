@@ -128,7 +128,7 @@ const FC=`#version 300 es
 precision highp float;in vec2 u;uniform sampler2D A,B,C;out vec4 o;void main(){vec3 s=texture(A,u).rgb,b=texture(B,u).rgb,c=texture(C,u).rgb;vec3 x=s+b*.5+c*.5;x=x/(1.+max(x-.85,0.)*.55);vec2 q=u-.5;x+=vec3(${BG.join(',')});x*=1.-.35*dot(q,q);o=vec4(x,1);}`;
 // ---- semillas: cuantas letras lleva cada pieza y donde va cada una
 const an=(i=>()=>{i=i+0x6D2B79F5|0;let t=Math.imul(i^i>>>15,1|i);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296})(7);
-const ch=innerWidth<861,A=[],B=[],Z=[],fino=ch?1.22:1,pon=(q,k,s,v,z)=>{A.push(q,k,s,v);B.push(an(),an(),0,0);Z.push(z)};
+const ch=innerWidth<861,A=[],B=[],Z=[],fino=ch?2.4:1,pon=(q,k,s,v,z)=>{A.push(q,k,s,v);B.push(an(),an(),0,0);Z.push(z)};
 {const z=.046*fino,fila=z*.84,col=z*.57;
 for(let j=0,n=Math.round(2.8/fila);j<n;j++)for(let i=0;i<12;i++)pon(0,0,-1+2*i/12,(j+.5)/n,z*.86);
 for(let k=0;k<3;k++)for(let j=0,n=Math.round(1.5/fila);j<n;j++){const u=(j+.5)/n,w=.30*Math.sin(Math.PI*u**.72)**.85*1.08,m=Math.max(1,Math.round(2*w/col));for(let i=0;i<m;i++)pon(1,k,-1+2*(i+.5)/m,u,z*.92)}
@@ -195,6 +195,6 @@ cv.addEventListener('webglcontextlost',e=>e.preventDefault());cv.addEventListene
 window.NG=NG}
 }
 </script>
-<script>document.getElementById('flor').addEventListener('click',()=>setTimeout(()=>parent.postMessage('rose-open','*'),1200),{once:true});</script>
+<script>document.getElementById('flor').addEventListener('click',()=>setTimeout(()=>parent.postMessage('rose-open','*'),600),{once:true});</script>
 </body>
 </html>

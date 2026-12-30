@@ -126,7 +126,74 @@ initMotion();window.addEventListener('scroll',schedule,{passive:true});window.ad
 })();
 
 // Optional project music: place music.mp4 beside index.html. Without it the original tune remains.
-(()=>{const track=new Audio('music.mp4'),button=$('music');track.loop=true;let ready=false;track.addEventListener('canplay',()=>ready=true);track.addEventListener('error',()=>ready=false);button.addEventListener('click',async e=>{if(!ready||enabled)return;e.stopImmediatePropagation();try{if(track.paused)await track.play();else track.pause();const on=!track.paused;button.setAttribute('aria-pressed',String(on));button.setAttribute('aria-label',on?'Mute background music':'Play background music');button.querySelector('span').textContent=on?'Music on':'Music off'}catch{button.querySelector('span').textContent='Unavailable'}},true)})();
+(()=>{const track=new Audio('music.mp4'),button=$('music');track.loop=true;let autoPending=true;const syncMusic=()=>{const on=!track.paused;button.setAttribute('aria-pressed',String(on));button.setAttribute('aria-label',on?'Mute background music':'Play background music');button.querySelector('span').textContent=on?'Music on':'Music off'};track.addEventListener('play',syncMusic);track.addEventListener('pause',syncMusic);const startMusic=()=>{if(autoPending)track.play().then(()=>{autoPending=false}).catch(()=>{})};button.addEventListener('click',()=>{autoPending=false},true);window.addEventListener('message',e=>{if(e.source===document.getElementById('roseFrame')?.contentWindow&&e.data==='rose-open')startMusic()});document.addEventListener('pointerdown',e=>{if(!button.contains(e.target))startMusic()},{once:true});startMusic();let ready=false;track.addEventListener('canplay',()=>ready=true);track.addEventListener('error',()=>ready=false);button.addEventListener('click',async e=>{if(!ready||enabled)return;e.stopImmediatePropagation();try{if(track.paused)await track.play();else track.pause();const on=!track.paused;button.setAttribute('aria-pressed',String(on));button.setAttribute('aria-label',on?'Mute background music':'Play background music');button.querySelector('span').textContent=on?'Music on':'Music off'}catch{button.querySelector('span').textContent='Unavailable'}},true)})();
 // Gallery settings are supplied by album-config.js in this folder.
 (()=>{const s=document.createElement('script');s.src='album-config.js';s.onload=()=>{const m=String(window.albumDriveFolder||'').match(/(?:folders\/|[?&]id=)([-\w]+)/);if(!m)return;
-const box=document.querySelector('.album-frame'),f=document.createElement('iframe');f.title='Wedding photo album';f.loading='lazy';f.src='https://drive.google.com/embeddedfolderview?id='+encodeURIComponent(m[1])+'#grid';box.replaceChildren(f);box.style.cssText='width:min(90vw,900px);max-width:900px;padding:0;overflow:hidden';f.style.cssText='display:block;width:100%;height:500px;border:0'};document.head.append(s)})();
+const box=document.querySelector('.album-frame'),f=document.createElement('iframe');f.title='Wedding photo album';f.loading='lazy';f.src='https://drive.google.com/embeddedfolderview?id='+encodeURIComponent(m[1])+'#grid';if(window.albumDownloadEnabled===true){const d=document.createElement('div'),a=document.createElement('a'),p=document.createElement('p');d.style.cssText='margin:20px auto 0;text-align:center';a.className='secondary';a.href=String(window.albumDriveFolder);a.target='_blank';a.rel='noopener noreferrer';a.textContent='Open full album in Google Drive';p.style.cssText='margin:8px 0 0;font-size:.9em';p.textContent='In Google Drive, open the folder menu and choose Download for a ZIP.';d.append(a,p);box.after(d)}if(box.dataset.galleryReady)return;box.replaceChildren(f);box.style.cssText='width:min(90vw,900px);max-width:900px;padding:0;overflow:hidden';f.style.cssText='display:block;width:100%;height:500px;border:0'};document.head.append(s)})();
+// A Drive API key in album-config.js enables the automatic sliding gallery.
+(() => {
+	const config = document.createElement('script');
+	config.src = 'album-config.js';
+	config.onload = async () => {
+		const key = window.albumApiKey;
+		const match = String(window.albumDriveFolder || '').match(/(?:folders\/|[?&]id=)([\w-]+)/);
+		const box = document.querySelector('.album-frame');
+		if (!key || !match || !box) return;
+		try {
+			let files = [], page = '';
+			do {
+				const query = new URLSearchParams({q: "'" + match[1] + "' in parents and mimeType contains 'image/' and trashed = false", fields: 'nextPageToken,files(id)', pageSize: '100', key: key});
+				if (page) query.set('pageToken', page);
+				const response = await fetch('https://www.googleapis.com/drive/v3/files?' + query);
+				if (!response.ok) throw new Error('Drive request failed');
+				const data = await response.json();
+				files.push(...(data.files || []));
+				page = data.nextPageToken || '';
+			} while (page);
+			if (!files.length) return;
+			let current = 0, lastAction = Date.now(), dialogOpen = false;
+			const source = i => 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(files[i].id) + '&sz=w1600';
+			box.dataset.galleryReady = 'true';
+			box.style.cssText = 'position:relative;width:min(90vw,900px);max-width:100%;height:500px;overflow:hidden;background:#18151a;border-radius:12px';
+			const left = document.createElement('button'), right = document.createElement('button'), main = document.createElement('button');
+			const leftImg = document.createElement('img'), rightImg = document.createElement('img'), mainImg = document.createElement('img');
+			for (const b of [left, right, main]) { b.type = 'button'; b.style.cssText = 'all:unset;position:absolute;top:0;height:100%;overflow:hidden;cursor:pointer'; }
+			left.style.cssText += ';left:0;width:38%'; right.style.cssText += ';right:0;width:38%';
+			main.style.cssText += ';left:25%;width:50%;z-index:2;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.35);cursor:zoom-in';
+			for (const image of [leftImg, rightImg]) { image.alt = ''; image.style.cssText = 'display:block;width:100%;height:100%;object-fit:cover;opacity:.45;filter:blur(1px)'; }
+			mainImg.alt = ''; mainImg.style.cssText = 'display:block;max-width:100%;max-height:100%;object-fit:contain';
+			left.append(leftImg); right.append(rightImg); main.append(mainImg);
+			const prev = document.createElement('button'), next = document.createElement('button');
+			for (const b of [prev, next]) { b.type = 'button'; b.style.cssText = 'all:unset;position:absolute;top:50%;transform:translateY(-50%);z-index:3;width:44px;height:44px;border-radius:50%;background:#ffffffdd;color:#332;display:grid;place-items:center;font-size:28px;cursor:pointer'; }
+			prev.style.left = '12px'; next.style.right = '12px'; prev.textContent = '‹'; next.textContent = '›';
+			prev.setAttribute('aria-label', 'Previous photo'); next.setAttribute('aria-label', 'Next photo');
+			left.setAttribute('aria-label', 'Previous photo'); right.setAttribute('aria-label', 'Next photo');
+			const show = direction => {
+				leftImg.src = source((current + files.length - 1) % files.length);
+				mainImg.src = source(current); 
+				rightImg.src = source((current + 1) % files.length);
+				main.setAttribute('aria-label', 'Open wedding photo ' + (current + 1) + ' of ' + files.length);
+				if (direction && !matchMedia('(prefers-reduced-motion: reduce)').matches) for (const b of [left, main, right]) b.animate([{opacity:.4, transform:'translateX(' + (direction * 5) + '%)'}, {opacity:1, transform:'translateX(0)'}], {duration:500, easing:'ease-out'});
+			};
+			const step = direction => { current = (current + direction + files.length) % files.length; lastAction = Date.now(); show(direction); };
+			left.onclick = prev.onclick = () => step(-1); right.onclick = next.onclick = () => step(1);
+			main.onclick = () => {
+				dialogOpen = true;
+				const overlay = document.createElement('div'), large = document.createElement('img'), close = document.createElement('button');
+				overlay.setAttribute('role', 'dialog'); overlay.setAttribute('aria-modal', 'true'); overlay.setAttribute('aria-label', 'Wedding photo');
+				overlay.style.cssText = 'position:fixed;inset:0;z-index:9999;background:#000e;display:flex;align-items:center;justify-content:center';
+				large.src = source(current); large.alt = 'Wedding photo ' + (current + 1) + ' of ' + files.length;
+				large.style.cssText = 'max-width:95vw;max-height:90vh;object-fit:contain';
+				close.type = 'button'; close.textContent = '×'; close.setAttribute('aria-label', 'Close photo');
+				close.style.cssText = 'position:absolute;right:20px;top:20px;font-size:36px;color:white;background:transparent;border:0;cursor:pointer';
+				const dismiss = () => { overlay.remove(); document.removeEventListener('keydown', escape); dialogOpen = false; lastAction = Date.now(); main.focus(); };
+				const escape = e => { if (e.key === 'Escape') dismiss(); };
+				close.onclick = dismiss; overlay.onclick = e => { if (e.target === overlay) dismiss(); };
+				document.addEventListener('keydown', escape); overlay.append(large, close); document.body.append(overlay); close.focus();
+			};
+			box.replaceChildren(left, right, main, prev, next); show(0);
+			setInterval(() => { if (files.length > 1 && !document.hidden && !dialogOpen &&  Date.now() - lastAction >= 5000) step(1); }, 1000);
+		} catch (error) { console.warn('Wedding gallery unavailable', error); }
+	};
+	document.head.append(config);
+})();
