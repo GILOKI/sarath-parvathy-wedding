@@ -18,7 +18,8 @@ function tone(note,at,dur,amp){let o=audioCtx.createOscillator(),g=audioCtx.crea
 function playStep(){if(!enabled)return;let at=audioCtx.currentTime+.03;tone(melody[step%melody.length],at,.95,.15);if(step%4===0)tone([48,53,48,55][Math.floor(step/8)%4],at,2,.09);step++}
 $('music').addEventListener('click',async()=>{try{if(!audioCtx){audioCtx=new (window.AudioContext||window.webkitAudioContext)();gain=audioCtx.createGain();gain.gain.value=.5;gain.connect(audioCtx.destination)}if(enabled){enabled=false;clearInterval(timer);await audioCtx.suspend()}else{await audioCtx.resume();enabled=true;playStep();timer=setInterval(playStep,620)}$('music').setAttribute('aria-pressed',String(enabled));$('music').setAttribute('aria-label',enabled?'Mute background music':'Play background music');$('music').querySelector('span').textContent=enabled?'Music on':'Music off'}catch(e){$('music').querySelector('span').textContent='Unavailable'}});
 $('albumStatus').textContent='Wedding photos can be viewed on the online invitation when the album is available.';
-$('share').addEventListener('click',async()=>{try{if(navigator.share){await navigator.share({title:'Sarath & Parvathy — Wedding Invitation',url:'https://aanya-arjun-wedding-demo-um2es.totaljuice64.chatgpt.site'});$('shareStatus').textContent=''}else{await navigator.clipboard.writeText('https://aanya-arjun-wedding-demo-um2es.totaljuice64.chatgpt.site');$('shareStatus').textContent='Invitation link copied.'}}catch(e){if(e.name!=='AbortError')$('shareStatus').textContent='Copy the invitation link from your browser address bar.'}});
+const invitationUrl = 'https://giloki.github.io/sarath-parvathy-wedding/';
+$('share').addEventListener('click',async()=>{try{if(navigator.share){await navigator.share({title:'Sarath & Parvathy — Wedding Invitation',url:invitationUrl});$('shareStatus').textContent=''}else{await navigator.clipboard.writeText(invitationUrl);$('shareStatus').textContent='Invitation link copied.'}}catch(e){if(e.name!=='AbortError')$('shareStatus').textContent='Copy the invitation link from your browser address bar.'}});
 
 // Scroll choreography: animate only visible layers, and respect reduced motion.
 const media=window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -56,9 +57,13 @@ const layers=[...document.querySelectorAll('[data-parallax]')];
 const revealItems=[...document.querySelectorAll('.section > .smallcaps,.section > h2,.section > p:not(.hint),.section > .ornament,.names > div,.countdown,.section > .secondary,.event,.event-content > h3,.event-content > p,.venue-card,.album-frame,footer > h2,footer > .ornament')];
 const visibleLayers=new Set();let scheduled=false,observer,layerObserver;
 function draw(){scheduled=false;if(media.matches)return;const vh=window.innerHeight;
+ const offsets=[];
  for(const el of visibleLayers){const parent=el.closest('.portrait-frame,section,article');if(!parent)continue;const r=parent.getBoundingClientRect();const factor=Number(el.dataset.parallax);const raw=parent.classList.contains('hero')?Math.max(0,-r.top)*factor:(vh/2-(r.top+r.height/2))*factor;
  const max=parent.classList.contains('portrait-frame')?Math.min(22,r.height*.09):parent.classList.contains('hero')?Math.min(48,r.height*.07):parent.classList.contains('event')?Math.min(65,r.height*.11):65;
- el.style.setProperty('--parallax-y',Math.max(-max,Math.min(max,raw)).toFixed(1)+'px');}
+ offsets.push([el,Math.max(-max,Math.min(max,raw)).toFixed(1)+'px']);}
+ for(const [el,y] of offsets) {
+  if(el.style.getPropertyValue('--parallax-y')!==y)el.style.setProperty('--parallax-y',y);
+ }
 }
 function schedule(){if(!scheduled){scheduled=true;requestAnimationFrame(draw)}}
 function initMotion(){
@@ -125,20 +130,77 @@ initMotion();window.addEventListener('scroll',schedule,{passive:true});window.ad
  media.addEventListener?.('change',reduced);ui();if(active&&hasTilt&&!needsPermission)startSensor();
 })();
 
-// Optional project music: place music.mp4 beside index.html. Without it the original tune remains.
-(()=>{const track=new Audio('music.mp4'),button=$('music');track.loop=true;let autoPending=true;const syncMusic=()=>{const on=!track.paused;button.setAttribute('aria-pressed',String(on));button.setAttribute('aria-label',on?'Mute background music':'Play background music');button.querySelector('span').textContent=on?'Music on':'Music off'};track.addEventListener('play',syncMusic);track.addEventListener('pause',syncMusic);const startMusic=()=>{if(autoPending)track.play().then(()=>{autoPending=false}).catch(()=>{})};button.addEventListener('click',()=>{autoPending=false},true);window.addEventListener('message',e=>{if(e.source===document.getElementById('roseFrame')?.contentWindow&&e.data==='rose-open')startMusic()});document.addEventListener('pointerdown',e=>{if(!button.contains(e.target))startMusic()},{once:true});startMusic();let ready=false;track.addEventListener('canplay',()=>ready=true);track.addEventListener('error',()=>ready=false);button.addEventListener('click',async e=>{if(!ready||enabled)return;e.stopImmediatePropagation();try{if(track.paused)await track.play();else track.pause();const on=!track.paused;button.setAttribute('aria-pressed',String(on));button.setAttribute('aria-label',on?'Mute background music':'Play background music');button.querySelector('span').textContent=on?'Music on':'Music off'}catch{button.querySelector('span').textContent='Unavailable'}},true)})();
-// Gallery settings are supplied by album-config.js in this folder.
-(()=>{const s=document.createElement('script');s.src='album-config.js';s.onload=()=>{const m=String(window.albumDriveFolder||'').match(/(?:folders\/|[?&]id=)([-\w]+)/);if(!m)return;
-const box=document.querySelector('.album-frame'),f=document.createElement('iframe');f.title='Wedding photo album';f.loading='lazy';f.src='https://drive.google.com/embeddedfolderview?id='+encodeURIComponent(m[1])+'#grid';if(window.albumDownloadEnabled===true){const d=document.createElement('div'),a=document.createElement('a'),p=document.createElement('p');d.style.cssText='margin:20px auto 0;text-align:center';a.className='secondary';a.href=String(window.albumDriveFolder);a.target='_blank';a.rel='noopener noreferrer';a.textContent='Open full album in Google Drive';p.style.cssText='margin:8px 0 0;font-size:.9em';p.textContent='In Google Drive, open the folder menu and choose Download for a ZIP.';d.append(a,p);box.after(d)}if(box.dataset.galleryReady)return;box.replaceChildren(f);box.style.cssText='width:min(90vw,900px);max-width:900px;padding:0;overflow:hidden';f.style.cssText='display:block;width:100%;height:500px;border:0'};document.head.append(s)})();
-// A Drive API key in album-config.js enables the automatic sliding gallery.
+// Load the supplied recording only when guests open the invitation or request music.
 (() => {
-	const config = document.createElement('script');
+ const track = new Audio();
+ track.preload = 'none';
+ track.loop = true;
+ track.src = 'invitation.m4a';
+ const button = $('music');
+ let autoPending = true;
+ function syncMusic() {
+  const on = !track.paused;
+  button.setAttribute('aria-pressed', String(on));
+  button.setAttribute('aria-label', on ? 'Mute background music' : 'Play background music');
+  button.querySelector('span').textContent = on ? 'Music on' : 'Music off';
+ }
+ track.addEventListener('play', syncMusic);
+ track.addEventListener('pause', syncMusic);
+ function startMusic() {
+  if (autoPending) track.play().then(() => autoPending = false).catch(syncMusic);
+ }
+ window.addEventListener('message', e => {
+  if (e.source === $('roseFrame')?.contentWindow && e.data === 'rose-open') startMusic();
+ });
+ document.addEventListener('pointerdown', e => {
+  if (!button.contains(e.target)) startMusic();
+ }, {once:true});
+ button.addEventListener('click', async e => {
+  autoPending = false;
+  if (track.error || enabled) return;
+  e.stopImmediatePropagation();
+  try {
+   if (track.paused) await track.play();
+   else track.pause();
+  } catch {
+   button.querySelector('span').textContent = 'Unavailable';
+  }
+ }, true);
+})();
+
+// Wait until the album is nearby before contacting Drive.
+(() => {
+ const box = document.querySelector('.album-frame');
+ if (!box) return;
+ function showDriveFolder(folderId) {
+  const f = document.createElement('iframe');
+  f.title = 'Wedding photo album';
+  f.loading = 'lazy';
+  f.src = 'https://drive.google.com/embeddedfolderview?id=' + encodeURIComponent(folderId) + '#grid';
+  box.replaceChildren(f);
+  box.style.cssText = 'width:min(90vw,900px);max-width:900px;padding:0;overflow:hidden';
+  f.style.cssText = 'display:block;width:100%;height:500px;border:0';
+ }
+ function loadGallery() {
+ const config = document.createElement('script');
 	config.src = 'album-config.js';
 	config.onload = async () => {
 		const key = window.albumApiKey;
 		const match = String(window.albumDriveFolder || '').match(/(?:folders\/|[?&]id=)([\w-]+)/);
 		const box = document.querySelector('.album-frame');
-		if (!key || !match || !box) return;
+		if (!match) return;
+        if (window.albumDownloadEnabled === true) {
+            const link = document.createElement('a');
+            link.href = String(window.albumDriveFolder);
+            link.className = 'secondary';
+            link.target = '_blank';
+            link.rel = 'noopener noreferrer';
+            link.textContent = 'Open full album in Google Drive';
+            const hint = document.createElement('p');
+            hint.textContent = 'In Google Drive, open the folder menu and choose Download for a ZIP.';
+            box.after(link, hint);
+        }
+        if (!key) return showDriveFolder(match[1]);
 		try {
 			let files = [], page = '';
 			do {
@@ -150,9 +212,15 @@ const box=document.querySelector('.album-frame'),f=document.createElement('ifram
 				files.push(...(data.files || []));
 				page = data.nextPageToken || '';
 			} while (page);
-			if (!files.length) return;
+			if (!files.length) return showDriveFolder(match[1]);
 			let current = 0, lastAction = Date.now(), dialogOpen = false;
-			const source = i => 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(files[i].id) + '&sz=w1600';
+			const previewWidth = matchMedia('(max-width: 700px)').matches ? 640 : 1024;
+            const source = (i, width = previewWidth) => 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(files[i].id) + '&sz=w' + width;
+            let inView = true;
+            if ('IntersectionObserver' in window) {
+                const visibility = new IntersectionObserver(([entry]) => { inView = entry.isIntersecting; });
+                visibility.observe(box);
+            }
 			box.dataset.galleryReady = 'true';
 			box.style.cssText = 'position:relative;width:min(90vw,900px);max-width:100%;height:500px;overflow:hidden;background:#18151a;border-radius:12px';
 			const left = document.createElement('button'), right = document.createElement('button'), main = document.createElement('button');
@@ -182,7 +250,7 @@ const box=document.querySelector('.album-frame'),f=document.createElement('ifram
 				const overlay = document.createElement('div'), large = document.createElement('img'), close = document.createElement('button');
 				overlay.setAttribute('role', 'dialog'); overlay.setAttribute('aria-modal', 'true'); overlay.setAttribute('aria-label', 'Wedding photo');
 				overlay.style.cssText = 'position:fixed;inset:0;z-index:9999;background:#000e;display:flex;align-items:center;justify-content:center';
-				large.src = source(current); large.alt = 'Wedding photo ' + (current + 1) + ' of ' + files.length;
+				large.src = source(current, 1600); large.alt = 'Wedding photo ' + (current + 1) + ' of ' + files.length;
 				large.style.cssText = 'max-width:95vw;max-height:90vh;object-fit:contain';
 				close.type = 'button'; close.textContent = '×'; close.setAttribute('aria-label', 'Close photo');
 				close.style.cssText = 'position:absolute;right:20px;top:20px;font-size:36px;color:white;background:transparent;border:0;cursor:pointer';
@@ -192,8 +260,19 @@ const box=document.querySelector('.album-frame'),f=document.createElement('ifram
 				document.addEventListener('keydown', escape); overlay.append(large, close); document.body.append(overlay); close.focus();
 			};
 			box.replaceChildren(left, right, main, prev, next); show(0);
-			setInterval(() => { if (files.length > 1 && !document.hidden && !dialogOpen &&  Date.now() - lastAction >= 5000) step(1); }, 1000);
-		} catch (error) { console.warn('Wedding gallery unavailable', error); }
+			setInterval(() => { if (files.length > 1 && inView && !document.hidden && !dialogOpen &&  Date.now() - lastAction >= 5000) step(1); }, 1000);
+		} catch (error) { console.warn('Wedding gallery unavailable', error); showDriveFolder(match[1]); }
 	};
 	document.head.append(config);
+ }
+ if ('IntersectionObserver' in window) {
+    const nearby = new IntersectionObserver(([entry]) => {
+        if (!entry.isIntersecting) return;
+        nearby.disconnect();
+        loadGallery();
+    }, {rootMargin: '650px 0px'});
+    nearby.observe(box);
+ } else {
+    loadGallery();
+ }
 })();
